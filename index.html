@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChillSip - 質感茶飲與精品咖啡</title>
+    <style>
+        :root {
+            --primary: #d97706;
+            --primary-dark: #b45309;
+            --dark: #291d16;
+            --light: #fdfbf7;
+            --gray: #6b7280;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* 導覽列 */
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .cart-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.3s;
+        }
+
+        .cart-btn:hover {
+            background: var(--primary);
+        }
+
+        .cart-count {
+            background: var(--primary);
+            color: white;
+            padding: 0.1rem 0.5rem;
+            border-radius: 50%;
+            font-size: 0.85rem;
+        }
+
+        /* 主視覺橫幅 */
+        .hero {
+            background: linear-gradient(rgba(41, 29, 22, 0.65), rgba(41, 29, 22, 0.65)), 
+                        url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1400&q=80') center/cover;
+            height: 75vh;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 1.5rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+            letter-spacing: 2px;
+        }
+
+        .hero-content p {
+            font-size: 1.15rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            color: #e5e7eb;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* 菜單區塊 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title p {
+            color: var(--gray);
+        }
+
+        /* 分類篩選按鈕 */
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.4rem;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--dark);
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* 飲品卡片網格 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background-color: #f3e8dc;
+        }
+
+        .product-info {
+            padding: 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-category {
+            font-size: 0.78rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin: 0.3rem 0;
+        }
+
+        .product-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .product-price {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .add-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: var(--primary);
+        }
+
+        /* 品牌故事區塊 */
+        .about-section {
+            background-color: #f4ece4;
+            padding: 4rem 1.5rem;
+        }
+
+        .about-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .about-img {
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        /* 頁尾 */
+        footer {
+            background: var(--dark);
+            color: #d1d5db;
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+        }
+
+        footer p {
+            margin: 0.4rem 0;
+            font-size: 0.95rem;
+        }
+
+        /* 購物車側邊欄 */
+        .cart-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            display: none;
+            justify-content: flex-end;
+        }
+
+        .cart-overlay.open {
+            display: flex;
+        }
+
+        .cart-drawer {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1rem 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .cart-item-info h4 {
+            font-size: 1rem;
+        }
+
+        .cart-item-info p {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .qty-btn {
+            width: 26px;
+            height: 26px;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 1rem;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        /* 提示訊息 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            z-index: 300;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .hero-content h1 {
+                font-size: 2.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 導覽列 -->
+    <header>
+        <nav class="navbar">
+            <a href="#" class="logo">Chill<span>Sip</span></a>
+            <ul class="nav-links">
+                <li><a href="#">首頁</a></li>
+                <li><a href="#menu">飲品菜單</a></li>
+                <li><a href="#about">品牌故事</a></li>
+                <li><a href="#contact">聯絡我們</a></li>
+            </ul>
+            <button class="cart-btn" onclick="toggleCart()">
+                🛒 購物車 <span class="cart-count" id="cart-count">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- 主視覺橫幅 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>每一口都是<br>純粹與新鮮的滋味</h1>
+            <p>嚴選每日現烘精品咖啡、香醇濃厚鮮奶茶，以及當季鮮果手搖茶飲，為您帶來清爽療癒的每一天。</p>
+            <a href="#menu" class="btn-primary">探索菜單</a>
+        </div>
+    </section>
+
+    <!-- 菜單區塊 -->
+    <section class="container" id="menu">
+        <div class="section-title">
+            <h2>精選飲品菜單</h2>
+            <p>挑選您最喜愛的專屬風味</p>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-btn active" onclick="filterMenu('all', this)">全部飲品</button>
+            <button class="filter-btn" onclick="filterMenu('coffee', this)">精品咖啡</button>
+            <button class="filter-btn" onclick="filterMenu('milktea', this)">醇厚奶茶</button>
+            <button class="filter-btn" onclick="filterMenu('fruittea', this)">鮮果茶飲</button>
+        </div>
+
+        <div class="menu-grid" id="menu-grid">
+            <!-- 產品列表將由 JavaScript 動態產生 -->
+        </div>
+    </section>
+
+    <!-- 品牌故事區塊 -->
+    <section class="about-section" id="about">
+        <div class="about-grid">
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80" alt="店內空間" class="about-img">
+            <div>
+                <h2 style="font-size: 2rem; margin-bottom: 1rem;">ChillSip 的品牌故事</h2>
+                <p style="margin-bottom: 1rem; color: #4b5563;">
+                    在 ChillSip，我們相信一杯好喝的飲品能點亮您的一整天。從產地嚴選的咖啡豆、高山烏龍茶葉到每日新鮮配送的當季水果，每一道工序都堅持最高品質。
+                </p>
+                <p style="color: #4b5563;">
+                    我們不僅致力於提供安心美味的飲品，更希望為您打造一個可以放鬆、工作與和朋友相聚的舒適空間。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer id="contact">
+        <h3 style="color: white; margin-bottom: 0.8rem;">ChillSip - 質感茶飲與精品咖啡</h3>
+        <p>📍 地址：台北市大安區忠孝東路四段 123 號</p>
+        <p>⏰ 營業時間：每日 08:00 - 22:00</p>
+        <p>📞 訂購專線：(02) 2345-6789</p>
+        <p style="margin-top: 1.5rem; font-size: 0.85rem; color: #9ca3af;">© 2026 ChillSip. 飲品網站範本設計。</p>
+    </footer>
+
+    <!-- 購物車側邊欄 -->
+    <div class="cart-overlay" id="cart-overlay" onclick="if(event.target === this) toggleCart()">
+        <div class="cart-drawer">
+            <div class="cart-header">
+                <h3>您的購物車</h3>
+                <button class="close-cart" onclick="toggleCart()">&times;</button>
+            </div>
+            <div class="cart-items" id="cart-items">
+                <p style="text-align: center; color: #6b7280; margin-top: 2rem;">購物車目前是空的。</p>
+            </div>
+            <div class="cart-footer">
+                <div class="total-row">
+                    <span>總計：</span>
+                    <span id="cart-total">NT$0</span>
+                </div>
+                <button class="btn-primary" style="width: 100%;" onclick="checkout()">立即結帳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示訊息 -->
+    <div class="toast" id="toast">已加入購物車！</div>
+
+    <script>
+        // 飲品菜單資料
+        const products = [
+            {
+                id: 1,
+                name: "海鹽奶蓋黑咖啡",
+                category: "coffee",
+                categoryName: "精品咖啡",
+                price: 75,
+                desc: "香濃現萃黑咖啡搭配綿密微鹹奶蓋，層次豐富。",
+                img: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 2,
+                name: "焦糖拿鐵",
+                category: "coffee",
+                categoryName: "精品咖啡",
+                price: 85,
+                desc: "鮮奶的滑順奶香融合濃縮咖啡與焦糖甜韻。",
+                img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 3,
+                name: "黑糖珍珠鮮奶",
+                category: "milktea",
+                categoryName: "醇厚奶茶",
+                price: 70,
+                desc: "慢火熬煮Q彈黑糖珍珠，搭配香濃牧場鮮奶。",
+                img: "https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 4,
+                name: "宇治抹茶芝士奶蓋",
+                category: "milktea",
+                categoryName: "醇厚奶茶",
+                price: 80,
+                desc: "日本頂級宇治抹茶粉搭配濃厚起司奶蓋，微苦回甘。",
+                img: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 5,
+                name: "蜜桃烏龍鮮果茶",
+                category: "fruittea",
+                categoryName: "鮮果茶飲",
+                price: 65,
+                desc: "清香高山烏龍結合香甜水蜜桃果肉，清爽解膩。",
+                img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: 6,
+                name: "玫瑰荔枝冰茶",
+                category: "fruittea",
+                categoryName: "鮮果茶飲",
+                price: 70,
+                desc: "清甜多汁的荔枝果香伴隨淡雅玫瑰花韻，沁涼消暑。",
+                img: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80"
+            }
+        ];
+
+        let cart = [];
+
+        // 格式化價格
+        function formatPrice(price) {
+            return 'NT$' + price.toLocaleString('zh-TW');
+        }
+
+        // 顯示菜單
+        function renderMenu(filter = 'all') {
+            const menuGrid = document.getElementById('menu-grid');
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+            
+            menuGrid.innerHTML = filtered.map(product => `
+                <div class="product-card">
+                    <img src="${product.img}" alt="${product.name}" class="product-img">
+                    <div class="product-info">
+                        <div>
+                            <span class="product-category">${product.categoryName}</span>
+                            <h3 class="product-title">${product.name}</h3>
+                            <p class="product-desc">${product.desc}</p>
+                        </div>
+                        <div class="product-footer">
+                            <span class="product-price">${formatPrice(product.price)}</span>
+                            <button class="add-btn" onclick="addToCart(${product.id})">+ 加入</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 分類篩選
+        function filterMenu(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMenu(category);
+        }
+
+        // 加入購物車
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`已將「${product.name}」加入購物車！`);
+        }
+
+        // 調整數量
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== id);
+            }
+            updateCartUI();
+        }
+
+        // 更新購物車畫面
+        function updateCartUI() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+            cartCount.textContent = totalQty;
+            cartTotal.textContent = formatPrice(totalPrice);
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `<p style="text-align: center; color: #6b7280; margin-top: 2rem;">購物車目前是空的。</p>`;
+                return;
+            }
+
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>${formatPrice(item.price)}</p>
+                    </div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 開關購物車
+        function toggleCart() {
+            document.getElementById('cart-overlay').classList.toggle('open');
+        }
+
+        // 結帳
+        function checkout() {
+            if (cart.length === 0) {
+                alert('您的購物車目前是空的，請先挑選飲品！');
+                return;
+            }
+            const total = document.getElementById('cart-total').textContent;
+            alert(`訂購成功！\n總金額：${total}\n感謝您對 ChillSip 的支持！`);
+            cart = [];
+            updateCartUI();
+            toggleCart();
+        }
+
+        // 顯示提示
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // 初始化頁面
+        renderMenu();
+    </script>
+</body>
+</html>
